@@ -1,7 +1,8 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import UserCreationForm
+from .forms import SignUpForm
 from django.shortcuts import redirect, render
+from django.http import HttpResponseForbidden
 
 
 def home(request):
@@ -13,17 +14,52 @@ def signup(request):
         return redirect('/dashboard')
 
     if request.method == 'POST':
-        form = UserCreationForm(request.POST)
+        form = SignUpForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
-            return redirect('/dashboard')
+            return redirect('/dashboard/')
     else:
-        form = UserCreationForm()
+        form = SignUpForm()
 
     return render(request, 'registration/signup.html', {'form': form})
 
 
 @login_required
+def customerDashboard(request):
+    if request.user.role == 'Customer':
+        return render(request, 'dashboard.html')
+
+    else:
+        return HttpResponseForbidden('Access denied')
+
+@login_required
+def driverDashboard(request):
+    if request.user.role == 'Driver':
+        return render(request, 'dashboard.html')
+
+    else:
+        return HttpResponseForbidden('Access denied')
+
+@login_required
+def adminDashboard(request):
+    if request.user.role == 'Admin':
+        return render(request, 'dashboard.html')
+
+    else:
+        return HttpResponseForbidden('Access denied')
+
+
+@login_required
 def dashboard(request):
-    return render(request, 'dashboard.html')
+    if request.user.role == 'Customer':
+        return redirect('/customer/dashboard/')
+
+    elif request.user.role == 'Driver':
+        return redirect('/driver/dashboard/')
+
+    elif request.user.role == 'Admin':
+            return redirect('/administrator/dashboard/')
+    else:
+            return HttpResponseForbidden('Access denied')  
+ 

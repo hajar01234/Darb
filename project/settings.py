@@ -142,7 +142,9 @@ MAILERS = {
     },
 }
 
+AUTH_USER_MODEL = "main_app.CustomUser"
 
-LOGIN_URL = '/login'
-LOGIN_REDIRECT_URL = '/dashboard'
+
+LOGIN_URL = '/auth/login/'
+LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/'

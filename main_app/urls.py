@@ -6,4 +6,7 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('signup/', views.signup),
     path('dashboard/', views.dashboard),
+    path('customer/dashboard/', views.customerDashboard),
+    path('driver/dashboard/', views.driverDashboard),
+    path('administrator/dashboard/', views.adminDashboard),
 ]
