@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Welcome {{ user.username }}!</h1>
+<h2>Driver Requests</h2>
+
+{% for driver in drivers %}
+    <p>Name: {{ driver.name }}</p>
+    <p>Phone: {{ driver.phone }}</p>
+    <p>Car Model: {{ driver.car_model }}</p>
+    <p>Car Number: {{ driver.car_number }}</p>
+    <p>Status: Pending</p>
+    <form action="/driver/{{ driver.id }}/approve/" method="POST">
+        {% csrf_token %}
+        <button type="submit">Approve</button>
+    </form>
+    <hr>
+
+{% empty %}
+    <p>No pending driver requests.</p>
+
+{% endfor %}
+
+{% endblock %}
