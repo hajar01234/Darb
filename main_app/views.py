@@ -1,6 +1,6 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from .forms import SignUpForm, DriverForm
+from .forms import SignUpForm, DriverForm, AvailabilityForm
 from django.shortcuts import redirect, render
 from django.http import HttpResponseForbidden
 from .models import Driver
@@ -45,7 +45,7 @@ def driverDashboard(request):
         if not driver.is_approved:
             return render(request, 'waiting_approval.html')
 
-        return render(request, 'dashboard.html')
+        return render(request, 'driver_dashboard.html', {'driver': driver})
 
     else:
         return HttpResponseForbidden('Access denied')
@@ -108,4 +108,44 @@ def approveDriver(request, id):
         driver.save()
 
     return redirect('/administrator/dashboard/')    
- 
+
+
+@login_required
+def driverProfile(request):
+
+    if request.user.role != 'Driver':
+        return HttpResponseForbidden('Access denied')
+
+    if not Driver.objects.filter(user=request.user, is_approved=True).exists():
+        return redirect('/driver/dashboard/')
+
+    driver = Driver.objects.get(user=request.user)
+    if request.method == 'POST':
+                form = AvailabilityForm(request.POST, instance=driver)
+    
+                if form.is_valid():
+                    form.save()
+                    return redirect('/driver/profile/')
+    
+    else:
+        form = AvailabilityForm(instance=driver)
+
+    return render(request, 'driver_profile.html', { 'driver': driver, 'form': form})
+
+
+@login_required
+def driverDashboard(request):
+    if request.user.role == 'Driver':
+
+        if not Driver.objects.filter(user=request.user).exists():
+            return redirect('/driver/registration/')
+
+        driver = Driver.objects.get(user=request.user)
+
+        if not driver.is_approved:
+            return render(request, 'waiting_approval.html')
+
+        return render(request, 'driver_dashboard.html', { 'driver': driver})
+
+    else:
+        return HttpResponseForbidden('Access denied')
