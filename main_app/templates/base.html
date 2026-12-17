@@ -13,6 +13,7 @@
             <a href="/">Homepage</a>
             {% if user.is_authenticated%}
                 <a href="/dashboard">Dashboard</a>
+                <a href="/driver/profile/">Profile</a>
                 <form action="/auth/logout/" method="post">
                     {% csrf_token %}
                     <button>Logout</button>

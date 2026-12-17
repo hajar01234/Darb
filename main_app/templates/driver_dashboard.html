@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Welcome {{ driver.name }}!</h1>
+
+<h2>Availability</h2>
+{% if driver.availability %}
+    <p>Available: {{driver.available_from }} - {{driver.available_to}}</p>
+{% else %}
+    <p>Unavailable</p>
+{% endif %}
+
+<hr>
+
+<h2>Booking Requests</h2>
+<p>No booking requests yet</p>
+
+{% endblock %}

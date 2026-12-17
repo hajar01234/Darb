@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>My Profile</h1>
+<p>Name: {{ driver.name }}</p>
+<p>Phone: {{ driver.phone }}</p>
+<p>Car Model: {{ driver.car_model }}</p>
+<p>Car Number: {{ driver.car_number }}</p>
+
+<hr>
+
+<h2>Working Hours</h2>
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save Availability</button>
+</form>
+
+{% endblock %}
