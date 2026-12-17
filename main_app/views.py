@@ -1,8 +1,9 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from .forms import SignUpForm
+from .forms import SignUpForm, DriverForm
 from django.shortcuts import redirect, render
 from django.http import HttpResponseForbidden
+from .models import Driver
 
 
 def home(request):
@@ -36,6 +37,14 @@ def customerDashboard(request):
 @login_required
 def driverDashboard(request):
     if request.user.role == 'Driver':
+        if not Driver.objects.filter(user=request.user).exists():
+            return redirect('/driver/registration/')
+        
+        driver = Driver.objects.get(user=request.user)
+
+        if not driver.is_approved:
+            return render(request, 'waiting_approval.html')
+
         return render(request, 'dashboard.html')
 
     else:
@@ -44,7 +53,9 @@ def driverDashboard(request):
 @login_required
 def adminDashboard(request):
     if request.user.role == 'Admin':
-        return render(request, 'dashboard.html')
+        drivers = Driver.objects.filter(is_approved=False)
+
+        return render(request, 'admin_dashboard.html', {'drivers': drivers})
 
     else:
         return HttpResponseForbidden('Access denied')
@@ -62,4 +73,39 @@ def dashboard(request):
             return redirect('/administrator/dashboard/')
     else:
             return HttpResponseForbidden('Access denied')  
+
+
+@login_required
+def DriverRegistration(request):
+
+    if request.user.role != 'Driver':
+        return HttpResponseForbidden('Access denied')
+
+    if Driver.objects.filter(user=request.user).exists():
+        return redirect('/driver/dashboard/')
+
+    if request.method == 'POST':
+        form = DriverForm(request.POST)
+
+        if form.is_valid():
+            driver = form.save(commit=False)
+            driver.user = request.user
+            driver.save()
+            return redirect('/driver/dashboard/')
+
+    else:
+        form = DriverForm()
+    return render(request, 'driver_registration.html', {'form': form})
+
+@login_required
+def approveDriver(request, id):
+    if request.user.role != 'Admin':
+        return HttpResponseForbidden('Access denied')
+
+    if request.method == 'POST':
+        driver = Driver.objects.get(id=id)
+        driver.is_approved = True
+        driver.save()
+
+    return redirect('/administrator/dashboard/')    
  
