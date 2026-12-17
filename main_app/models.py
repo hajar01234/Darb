@@ -17,6 +17,8 @@ class Driver(models.Model):
     car_number = models.CharField(max_length=80)
     availability = models.BooleanField(default=False)
     is_approved = models.BooleanField(default=False)
+    available_from = models.TimeField(null=True)
+    available_to = models.TimeField(null=True)
 
     def __str__(self):
         return f'{self.name}'
