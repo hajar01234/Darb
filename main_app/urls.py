@@ -11,5 +11,9 @@ urlpatterns = [
     path('administrator/dashboard/', views.adminDashboard),
     path('driver/registration/', views.DriverRegistration),
     path('driver/<int:id>/approve/', views.approveDriver),
+    path('profile/', views.profile),
     path('driver/profile/', views.driverProfile),
+    path('customer/profile/', views.customerProfile),
+    path('driver/profile/edit/', views.editDriverProfile),
+    path('customer/profile/edit/', views.editCustomerProfile),
 ]

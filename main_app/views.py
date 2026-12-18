@@ -1,6 +1,6 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from .forms import SignUpForm, DriverForm, AvailabilityForm
+from .forms import SignUpForm, DriverForm, AvailabilityForm, CustomerForm
 from django.shortcuts import redirect, render
 from django.http import HttpResponseForbidden
 from .models import Driver
@@ -112,7 +112,6 @@ def approveDriver(request, id):
 
 @login_required
 def driverProfile(request):
-
     if request.user.role != 'Driver':
         return HttpResponseForbidden('Access denied')
 
@@ -149,3 +148,84 @@ def driverDashboard(request):
 
     else:
         return HttpResponseForbidden('Access denied')
+
+
+@login_required
+def customerDashboard(request):
+    if request.user.role == 'Customer':
+        drivers = Driver.objects.filter(
+            is_approved=True,
+            availability=True
+        )
+
+        return render(request, 'customer_dashboard.html', {'drivers': drivers })
+
+    else:
+        return HttpResponseForbidden('Access denied')    
+
+
+@login_required
+def profile(request):
+    if request.user.role == 'Driver':
+        return redirect('/driver/profile/')
+
+    elif request.user.role == 'Customer':
+        return redirect('/customer/profile/')
+
+    return HttpResponseForbidden('Access denied')   
+
+
+@login_required
+def customerProfile(request):
+
+    if request.user.role == 'Customer':
+        return render(request, 'customer_profile.html')
+
+    else:
+        return HttpResponseForbidden('Access denied')
+
+
+@login_required
+def editDriverProfile(request):
+
+    if request.user.role != 'Driver':
+        return HttpResponseForbidden('Access denied')
+
+    driver = Driver.objects.get(user=request.user)
+
+    if request.method == 'POST':
+        form = DriverForm(request.POST, instance=driver)
+
+        if form.is_valid():
+            form.save()
+            return redirect('/driver/profile/')
+
+    else:
+        form = DriverForm(instance=driver)
+
+    return render(request, 'edit_driver_profile.html', {
+        'form': form
+    })
+
+
+@login_required
+def editCustomerProfile(request):
+
+    if request.user.role != 'Customer':
+        return HttpResponseForbidden('Access denied')
+
+    if request.method == 'POST':
+        form = CustomerForm(request.POST, instance=request.user)
+
+        if form.is_valid():
+            form.save()
+            return redirect('/customer/profile/')
+
+    else:
+        form = CustomerForm(instance=request.user)
+
+    return render(request, 'edit_customer_profile.html', {
+        'form': form
+    })
+
+
