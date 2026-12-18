@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Welcome {{ user.username }}!</h1>
+
+<h2>Available Drivers</h2>
+{% for driver in drivers %}
+    <p>Name: {{ driver.name }}</p>
+    <p>Car Model: {{ driver.car_model }}</p>
+    <p>Car Number: {{ driver.car_number }}</p>
+    <p>Working Hours:
+        {{ driver.available_from }} - {{ driver.available_to }}
+    </p>
+
+    <hr>
+
+{% empty %}
+    <p>No available drivers.</p>
+
+{% endfor %}
+
+{% endblock %}
