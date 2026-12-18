@@ -46,4 +46,10 @@ class AvailabilityForm(forms.ModelForm):
         except ValueError as err:
             raise forms.ValidationError(str(err))
         
-        return data          
+        return data   
+
+
+class CustomerForm(forms.ModelForm):
+    class Meta:
+        model = CustomUser
+        fields = ['username', 'first_name', 'last_name', 'email']           
