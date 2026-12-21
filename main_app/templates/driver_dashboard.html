@@ -14,6 +14,27 @@
 <hr>
 
 <h2>Booking Requests</h2>
-<p>No booking requests yet</p>
+{% for trip in booking_requests %}
+
+    <h3>{{ trip.pickup_location }} to {{ trip.destination }}</h3>
+
+    <p>Customer: {{ trip.user.username }}</p>
+    <p>Date: {{ trip.date }}</p>
+    <p>Time: {{ trip.time }}</p>
+    <p>Distance: {{ trip.distance }} km</p>
+    <p>Price: {{ trip.price }} BHD</p>
+    <p>Status: {{ trip.status }}</p>
+    <form action="/booking/accept/{{ trip.id }}/" method="POST">
+        {% csrf_token %}
+        <button type="submit">Accept Booking</button>
+    </form>
+
+    <hr>
+
+{% empty %}
+
+    <p>No booking requests yet.</p>
+
+{% endfor %}
 
 {% endblock %}
