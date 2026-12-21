@@ -59,7 +59,8 @@ class CustomerForm(forms.ModelForm):
 class BookingForm(forms.ModelForm):
     class Meta:
         model = Booking
-        fields = ['pickup_location', 'pickup_latitude', 'pickup_longitude', 'destination', 'destination_latitude','destination_longitude', 'date', 'time']
+        fields = ['pickup_location', 'pickup_latitude', 'pickup_longitude', 'destination', 'destination_latitude', 'destination_longitude', 'date', 'time']
+
         widgets = {
             'pickup_latitude': forms.HiddenInput(),
             'pickup_longitude': forms.HiddenInput(),
@@ -67,23 +68,28 @@ class BookingForm(forms.ModelForm):
             'destination_longitude': forms.HiddenInput(),
             'date': forms.DateInput(attrs={'type': 'date'}),
             'time': forms.TimeInput(attrs={'type': 'time'}),
-        }   
+        }
 
-        def clean(self):
-                data = super().clean()
+    def clean(self):
+        data = super().clean()
 
-                date = data.get('date')
-                time = data.get('time')  
-                now = timezone.localtime()
+        date = data.get('date')
+        time = data.get('time')
+        now = timezone.localtime()
+        print("Current date:", now.date())
+        print("Current time:", now.time())
+        print("Booking date:", date)
+        print("Booking time:", time)
 
-                try:
-                    if date and time:
-                        if date <  now.date():
-                            raise ValueError('You cannot book a trip in the past')
+        try:
+            if date and time:
+                if date < now.date():
+                    raise ValueError('You cannot book a trip in the past.')
 
-                        if date == now.date() and time <= now.time(): 
-                            raise ValueError('Please select a future time.')
+                if date == now.date() and time <= now.time():
+                    raise ValueError('Please select a future time.')
 
-                except ValueError as err:
-                    raise forms.ValidationError(str(err))
-                return data     
+        except ValueError as err:
+            raise forms.ValidationError(str(err))
+
+        return data

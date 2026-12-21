@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from .forms import SignUpForm, DriverForm, AvailabilityForm, CustomerForm, BookingForm
 from django.shortcuts import redirect, render
 from django.http import HttpResponseForbidden
-from .models import Driver
+from .models import Driver,Booking
 import math
 
 
@@ -277,11 +277,27 @@ def createBooking(request, id):
             )
 
             booking.price = calculatePrice(booking.distance)
-
-            print("Distance:", booking.distance)
-            print("Price:", booking.price)
+            booking.save()
+            return redirect('/my-trips/')
 
     else:
         form = BookingForm()
 
     return render(request, 'booking_create.html', {'form': form, 'driver': driver })
+
+@login_required
+def myTrips(request):
+    if request.user.role != 'Customer':
+        return HttpResponseForbidden('Access denied')
+
+    upcoming_trips = Booking.objects.filter(
+        user=request.user,
+        status__in=['Pending', 'Confirmed']
+    )
+
+    trip_history = Booking.objects.filter(
+        user=request.user,
+        status__in=['Completed', 'Cancelled']
+    )
+
+    return render(request, 'my_trips.html', {'upcoming_trips': upcoming_trips, 'trip_history': trip_history })
