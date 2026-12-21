@@ -9,7 +9,9 @@
     <p>Car Model: {{ driver.car_model }}</p>
     <p>Car Number: {{ driver.car_number }}</p>
     <p>Working Hours: {{ driver.available_from }} - {{ driver.available_to }} </p>
-    <a href="/booking/create/{{ driver.id }}/">Book Now</a>
+    <form action="/booking/create/{{ driver.id }}/" method="GET">
+        <button type="submit">Book Now</button>
+    </form>
     <hr>
 
 {% empty %}
