@@ -5,6 +5,7 @@ from django.shortcuts import redirect, render
 from django.http import HttpResponseForbidden
 from .models import Driver,Booking
 import math
+from django.utils import timezone
 
 
 def home(request):
@@ -26,15 +27,6 @@ def signup(request):
 
     return render(request, 'registration/signup.html', {'form': form})
 
-
-@login_required
-def customerDashboard(request):
-    if request.user.role == 'Customer':
-        return render(request, 'dashboard.html')
-
-    else:
-        return HttpResponseForbidden('Access denied')
-
 @login_required
 def driverDashboard(request):
     if request.user.role == 'Driver':
@@ -46,7 +38,8 @@ def driverDashboard(request):
         if not driver.is_approved:
             return render(request, 'waiting_approval.html')
 
-        return render(request, 'driver_dashboard.html', {'driver': driver})
+        booking_requests = Booking.objects.filter(driver=driver,status='Pending')
+        return render(request, 'driver_dashboard.html', {'driver': driver, 'booking_requests': booking_requests })
 
     else:
         return HttpResponseForbidden('Access denied')
@@ -131,24 +124,6 @@ def driverProfile(request):
         form = AvailabilityForm(instance=driver)
 
     return render(request, 'driver_profile.html', { 'driver': driver, 'form': form})
-
-
-@login_required
-def driverDashboard(request):
-    if request.user.role == 'Driver':
-
-        if not Driver.objects.filter(user=request.user).exists():
-            return redirect('/driver/registration/')
-
-        driver = Driver.objects.get(user=request.user)
-
-        if not driver.is_approved:
-            return render(request, 'waiting_approval.html')
-
-        return render(request, 'driver_dashboard.html', { 'driver': driver})
-
-    else:
-        return HttpResponseForbidden('Access denied')
 
 
 @login_required
@@ -269,6 +244,25 @@ def createBooking(request, id):
             booking = form.save(commit=False)
             booking.user = request.user
             booking.driver = driver
+            if not driver.available_from or not driver.available_to:
+                form.add_error(None, 'Driver working hours are not set.')
+                return render(request, 'booking_create.html', {'form': form, 'driver': driver})
+
+            if booking.time < driver.available_from or booking.time >= driver.available_to:
+                form.add_error('time', 'Please select a time within the driver working hours.')
+                return render(request, 'booking_create.html', {'form': form, 'driver': driver})
+
+            existing_booking = Booking.objects.filter(
+                driver=driver,
+                date=booking.date,
+                time=booking.time,
+                status__in=['Pending', 'Confirmed']
+            ).exists()
+
+            if existing_booking:
+                form.add_error('time', 'This driver is already booked at this time.')
+                return render(request, 'booking_create.html', {'form': form, 'driver': driver})
+            
             booking.distance = calculateDistance(
                 booking.pickup_latitude,
                 booking.pickup_longitude,
@@ -300,4 +294,143 @@ def myTrips(request):
         status__in=['Completed', 'Cancelled']
     )
 
+    now = timezone.localtime()
+
+    for trip in upcoming_trips:
+        trip.can_modify = True
+
+        if trip.date < now.date():
+            trip.can_modify = False
+
+        elif trip.date == now.date() and trip.time <= now.time():
+            trip.can_modify = False
+
     return render(request, 'my_trips.html', {'upcoming_trips': upcoming_trips, 'trip_history': trip_history })
+
+
+@login_required
+def updateBooking(request, id):
+    if request.user.role != 'Customer':
+        return HttpResponseForbidden('Access denied')
+
+    booking = Booking.objects.get(id=id)
+
+    if booking.user != request.user:
+        return HttpResponseForbidden('Access denied')
+
+    if booking.status != 'Pending':
+        return redirect('/my-trips/')
+
+    now = timezone.localtime()
+
+    if booking.date < now.date():
+        return redirect('/my-trips/')
+
+    if booking.date == now.date() and booking.time <= now.time():
+        return redirect('/my-trips/')
+
+    if request.method == 'POST':
+        form = BookingForm(request.POST, instance=booking)
+
+        if form.is_valid():
+            booking = form.save(commit=False)
+
+            driver = booking.driver
+
+            if not driver.is_approved or not driver.availability:
+                form.add_error(None, 'This driver is not available.')
+                return render(request, 'booking_update.html', {'form': form, 'booking': booking, 'driver': driver})
+
+            if not driver.available_from or not driver.available_to:
+                form.add_error(None, 'Driver working hours are not set.')
+                return render(request, 'booking_update.html', {'form': form, 'booking': booking, 'driver': driver})
+
+            if booking.time < driver.available_from or booking.time >= driver.available_to:
+                form.add_error('time', 'Please select a time within the driver working hours.')
+                return render(request, 'booking_update.html', {'form': form, 'booking': booking, 'driver': driver})   
+                
+            existing_bookings = Booking.objects.filter(
+            driver=driver,
+            date=booking.date,
+            time=booking.time,
+            status__in=['Pending', 'Confirmed']
+            )
+
+            for trip in existing_bookings:
+                if trip.id != booking.id:
+                    form.add_error('time', 'This driver is already booked at this time.')
+                    return render(request, 'booking_update.html', {'form': form,'booking': booking,'driver': driver })
+
+            booking.distance = calculateDistance(
+            booking.pickup_latitude,
+            booking.pickup_longitude,
+            booking.destination_latitude,
+            booking.destination_longitude
+            )
+
+            booking.price = calculatePrice(booking.distance)
+            booking.save()
+            return redirect('/my-trips/')    
+
+    else:
+        form = BookingForm(instance=booking)
+
+    return render(request, 'booking_update.html', {'form': form, 'booking': booking, 'driver': booking.driver}) 
+
+
+@login_required
+def cancelBooking(request, id):
+    if request.user.role != 'Customer':
+        return HttpResponseForbidden('Access denied')
+
+    booking = Booking.objects.get(id=id)
+
+    if booking.user != request.user:
+        return HttpResponseForbidden('Access denied')
+
+    if booking.status not in ['Pending', 'Confirmed']:
+        return redirect('/my-trips/')
+
+    now = timezone.localtime()
+
+    if booking.date < now.date():
+        return redirect('/my-trips/')
+
+    if booking.date == now.date() and booking.time <= now.time():
+        return redirect('/my-trips/')
+
+    if request.method == 'POST':
+        booking.status = 'Cancelled'
+        booking.save()
+
+    return redirect('/my-trips/')
+
+@login_required
+def acceptBooking(request, id):
+    if request.user.role != 'Driver':
+        return HttpResponseForbidden('Access denied')
+
+    booking = Booking.objects.get(id=id)
+
+    if booking.driver.user != request.user:
+        return HttpResponseForbidden('Access denied')
+
+    if not booking.driver.is_approved:
+        return HttpResponseForbidden('Access denied')
+
+    if booking.status != 'Pending':
+        return redirect('/driver/dashboard/')
+
+    now = timezone.localtime()
+
+    if booking.date < now.date():
+        return redirect('/driver/dashboard/')
+
+    if booking.date == now.date() and booking.time <= now.time():
+        return redirect('/driver/dashboard/')
+
+    if request.method == 'POST':
+        booking.status = 'Confirmed'
+        booking.save()
+
+    return redirect('/driver/dashboard/')
