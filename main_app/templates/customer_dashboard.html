@@ -8,10 +8,8 @@
     <p>Name: {{ driver.name }}</p>
     <p>Car Model: {{ driver.car_model }}</p>
     <p>Car Number: {{ driver.car_number }}</p>
-    <p>Working Hours:
-        {{ driver.available_from }} - {{ driver.available_to }}
-    </p>
-
+    <p>Working Hours: {{ driver.available_from }} - {{ driver.available_to }} </p>
+    <a href="/booking/create/{{ driver.id }}/">Book Now</a>
     <hr>
 
 {% empty %}

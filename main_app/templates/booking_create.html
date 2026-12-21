@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<script type="module">
+
+    import {LeafletMap, TileLayer, Marker, Polyline} from 'leaflet';
+
+    const map = new LeafletMap('map').setView([26.0667, 50.5577], 13);
+
+    new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    let pickupMarker;
+    let destinationMarker;
+    let routeLine;
+
+    function drawRoute() {
+        if (pickupMarker && destinationMarker) {
+            if (routeLine) {
+                map.removeLayer(routeLine);
+            }
+
+        routeLine = new Polyline([ pickupMarker.getLatLng(), destinationMarker.getLatLng()]).addTo(map);
+        const distance = pickupMarker.getLatLng().distanceTo( destinationMarker.getLatLng()) / 1000;
+
+        const roundedDistance = Number(distance.toFixed(2));
+        const price = 1 + (roundedDistance * 0.300);
+        document.getElementById('distance').textContent = roundedDistance.toFixed(2);
+        document.getElementById('price').textContent = price.toFixed(3);
+    }
+}
+    map.on('click', function(e) {
+        if (!pickupMarker) {
+        pickupMarker = new Marker(e.latlng, { draggable: true }).addTo(map);
+        pickupMarker.bindPopup('Pickup Location').openPopup();
+        document.getElementById('id_pickup_latitude').value = e.latlng.lat;
+        document.getElementById('id_pickup_longitude').value = e.latlng.lng;
+        drawRoute();
+
+        pickupMarker.on('dragend', function() {
+        const location = pickupMarker.getLatLng();
+
+        document.getElementById('id_pickup_latitude').value = location.lat;
+        document.getElementById('id_pickup_longitude').value = location.lng;
+        drawRoute();
+        });
+
+    } else {
+
+        if (destinationMarker) {
+            map.removeLayer(destinationMarker);
+        }
+
+
+        destinationMarker = new Marker(e.latlng, { draggable: true }).addTo(map);
+        destinationMarker.bindPopup('Destination').openPopup();
+
+        document.getElementById('id_destination_latitude').value = e.latlng.lat;
+        document.getElementById('id_destination_longitude').value = e.latlng.lng;
+        drawRoute();
+
+        destinationMarker.on('dragend', function() {
+            const location = destinationMarker.getLatLng();
+
+            document.getElementById('id_destination_latitude').value = location.lat;
+            document.getElementById('id_destination_longitude').value = location.lng;
+            drawRoute();
+
+        });
+    }
+});
+
+</script>
+
+<h1>Book a Trip</h1>
+<h3>Driver: {{ driver.name }}</h3>
+<p>Car Model: {{ driver.car_model }}</p>
+<p>Car Number: {{ driver.car_number }}</p>
+<div id="map" style="height: 400px"></div>
+<p>Distance: <span id="distance">0.00</span> km</p>
+<p>Estimated Price: <span id="price">0.000</span> BHD</p>
+
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">confirm Booking</button>
+</form>
+
+{% endblock %}
