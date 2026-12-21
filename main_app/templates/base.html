@@ -17,6 +17,7 @@
             {% if user.is_authenticated%}
                 <a href="/dashboard">Dashboard</a>
                 {% if user.role == 'Customer' or user.role == 'Driver' %}
+                    <a href="/my-trips/">My Trips</a>
                     <a href="/profile/">Profile</a>
                 {% endif %}
                 <form action="/auth/logout/" method="post">
