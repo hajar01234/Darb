@@ -24,10 +24,21 @@
     <p>Distance: {{ trip.distance }} km</p>
     <p>Price: {{ trip.price }} BHD</p>
     <p>Status: {{ trip.status }}</p>
+
+    {% if trip.can_modify %}
     <form action="/booking/accept/{{ trip.id }}/" method="POST">
         {% csrf_token %}
         <button type="submit">Accept Booking</button>
     </form>
+
+    <form action="/booking/reject/{{ trip.id }}/" method="POST">
+        {% csrf_token %}
+        <button type="submit" onclick="return confirm('Are you sure you want to reject this booking?')">
+            Reject Booking
+        </button>
+    </form>
+
+    {% endif %}
 
     <hr>
 
