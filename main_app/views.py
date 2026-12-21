@@ -1,9 +1,10 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from .forms import SignUpForm, DriverForm, AvailabilityForm, CustomerForm
+from .forms import SignUpForm, DriverForm, AvailabilityForm, CustomerForm, BookingForm
 from django.shortcuts import redirect, render
 from django.http import HttpResponseForbidden
 from .models import Driver
+import math
 
 
 def home(request):
@@ -229,3 +230,58 @@ def editCustomerProfile(request):
     })
 
 
+def calculateDistance(lat1, lon1, lat2, lon2):
+
+    R = 6371
+
+    lat1 = math.radians(lat1)
+    lon1 = math.radians(lon1)
+    lat2 = math.radians(lat2)
+    lon2 = math.radians(lon2)
+
+    dlat = lat2 - lat1
+    dlon = lon2 - lon1
+
+    a = math.sin(dlat / 2)**2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2)**2
+    c = 2 * math.asin(math.sqrt(a))
+    distance = R * c
+    return round(distance, 2)
+
+def calculatePrice(distance):
+    price = 1 + (distance * 0.300)
+    return round(price, 3)
+
+@login_required
+def createBooking(request, id):
+
+    if request.user.role != 'Customer':
+        return HttpResponseForbidden('Access denied')
+
+    driver = Driver.objects.get(id=id)
+
+    if not driver.is_approved or not driver.availability:
+        return redirect('/customer/dashboard/')
+
+    if request.method == 'POST':
+        form = BookingForm(request.POST)
+
+        if form.is_valid():
+            booking = form.save(commit=False)
+            booking.user = request.user
+            booking.driver = driver
+            booking.distance = calculateDistance(
+                booking.pickup_latitude,
+                booking.pickup_longitude,
+                booking.destination_latitude,
+                booking.destination_longitude
+            )
+
+            booking.price = calculatePrice(booking.distance)
+
+            print("Distance:", booking.distance)
+            print("Price:", booking.price)
+
+    else:
+        form = BookingForm()
+
+    return render(request, 'booking_create.html', {'form': form, 'driver': driver })

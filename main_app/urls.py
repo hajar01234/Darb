@@ -16,4 +16,5 @@ urlpatterns = [
     path('customer/profile/', views.customerProfile),
     path('driver/profile/edit/', views.editDriverProfile),
     path('customer/profile/edit/', views.editCustomerProfile),
+    path('booking/create/<int:id>/', views.createBooking),
 ]
