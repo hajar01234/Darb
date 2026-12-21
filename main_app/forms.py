@@ -75,11 +75,12 @@ class BookingForm(forms.ModelForm):
 
         date = data.get('date')
         time = data.get('time')
+        pickup_lat = data.get('pickup_latitude')
+        pickup_lon = data.get('pickup_longitude')
+
+        destination_lat = data.get('destination_latitude')
+        destination_lon = data.get('destination_longitude')
         now = timezone.localtime()
-        print("Current date:", now.date())
-        print("Current time:", now.time())
-        print("Booking date:", date)
-        print("Booking time:", time)
 
         try:
             if date and time:
@@ -88,6 +89,17 @@ class BookingForm(forms.ModelForm):
 
                 if date == now.date() and time <= now.time():
                     raise ValueError('Please select a future time.')
+            if None in [pickup_lat, pickup_lon, destination_lat, destination_lon]:
+                raise ValueError('Please select pickup and destination locations.')
+
+            if not (-90 <= pickup_lat <= 90 and -180 <= pickup_lon <= 180):
+                raise ValueError('Invalid pickup location.')
+
+            if not (-90 <= destination_lat <= 90 and -180 <= destination_lon <= 180):
+                raise ValueError('Invalid destination location.')
+
+            if pickup_lat == destination_lat and pickup_lon == destination_lon:
+                raise ValueError('Pickup and destination cannot be the same.')    
 
         except ValueError as err:
             raise forms.ValidationError(str(err))
