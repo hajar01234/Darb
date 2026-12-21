@@ -6,6 +6,7 @@ from django.utils import timezone
 
 class SignUpForm(UserCreationForm):
     role = forms.ChoiceField(choices=[
+        ('', 'Select Role'),
         ('Customer', 'Customer'),
         ('Driver', 'Driver')
     ])
