@@ -39,6 +39,16 @@ def driverDashboard(request):
             return render(request, 'waiting_approval.html')
 
         booking_requests = Booking.objects.filter(driver=driver,status='Pending')
+        now = timezone.localtime()
+
+        for trip in booking_requests:
+            trip.can_modify = True
+
+            if trip.date < now.date():
+                trip.can_modify = False
+
+            elif trip.date == now.date() and trip.time <= now.time():
+                trip.can_modify = False
         return render(request, 'driver_dashboard.html', {'driver': driver, 'booking_requests': booking_requests })
 
     else:
@@ -281,31 +291,58 @@ def createBooking(request, id):
 
 @login_required
 def myTrips(request):
-    if request.user.role != 'Customer':
+    if request.user.role == 'Customer':
+
+        upcoming_trips = Booking.objects.filter(
+            user=request.user,
+            status__in=['Pending', 'Confirmed']
+        )
+
+        trip_history = Booking.objects.filter(
+            user=request.user,
+            status__in=['Completed', 'Cancelled']
+        )
+
+        now = timezone.localtime()
+
+        for trip in upcoming_trips:
+            trip.can_modify = True
+
+            if trip.date < now.date():
+                trip.can_modify = False
+
+            elif trip.date == now.date() and trip.time <= now.time():
+                trip.can_modify = False
+
+        return render(request, 'my_trips.html', {
+            'upcoming_trips': upcoming_trips,
+            'trip_history': trip_history
+        })
+
+    elif request.user.role == 'Driver':
+
+        if not Driver.objects.filter(user=request.user, is_approved=True).exists():
+            return redirect('/driver/dashboard/')
+
+        driver = Driver.objects.get(user=request.user)
+
+        upcoming_trips = Booking.objects.filter(
+            driver=driver,
+            status='Confirmed'
+        )
+
+        trip_history = Booking.objects.filter(
+            driver=driver,
+            status__in=['Completed', 'Cancelled']
+        )
+
+        return render(request, 'driver_my_trips.html', {
+            'upcoming_trips': upcoming_trips,
+            'trip_history': trip_history
+        })
+
+    else:
         return HttpResponseForbidden('Access denied')
-
-    upcoming_trips = Booking.objects.filter(
-        user=request.user,
-        status__in=['Pending', 'Confirmed']
-    )
-
-    trip_history = Booking.objects.filter(
-        user=request.user,
-        status__in=['Completed', 'Cancelled']
-    )
-
-    now = timezone.localtime()
-
-    for trip in upcoming_trips:
-        trip.can_modify = True
-
-        if trip.date < now.date():
-            trip.can_modify = False
-
-        elif trip.date == now.date() and trip.time <= now.time():
-            trip.can_modify = False
-
-    return render(request, 'my_trips.html', {'upcoming_trips': upcoming_trips, 'trip_history': trip_history })
 
 
 @login_required
@@ -434,3 +471,93 @@ def acceptBooking(request, id):
         booking.save()
 
     return redirect('/driver/dashboard/')
+
+@login_required
+def rejectBooking(request, id):
+    if request.user.role != 'Driver':
+        return HttpResponseForbidden('Access denied')
+
+    booking = Booking.objects.get(id=id)
+
+    if booking.driver.user != request.user:
+        return HttpResponseForbidden('Access denied')
+
+    if not booking.driver.is_approved:
+        return HttpResponseForbidden('Access denied')
+
+    if booking.status != 'Pending':
+        return redirect('/driver/dashboard/')
+
+    now = timezone.localtime()
+
+    if booking.date < now.date():
+        return redirect('/driver/dashboard/')
+
+    if booking.date == now.date() and booking.time <= now.time():
+        return redirect('/driver/dashboard/')
+
+    if request.method == 'POST':
+        booking.status = 'Cancelled'
+        booking.save()
+
+    return redirect('/driver/dashboard/')
+
+@login_required
+def driverCancelBooking(request, id):
+    if request.user.role != 'Driver':
+        return HttpResponseForbidden('Access denied')
+
+    booking = Booking.objects.get(id=id)
+
+    if booking.driver.user != request.user:
+        return HttpResponseForbidden('Access denied')
+
+    if not booking.driver.is_approved:
+        return HttpResponseForbidden('Access denied')
+
+    if booking.status != 'Confirmed':
+        return redirect('/my-trips/')
+
+    now = timezone.localtime()
+
+    if booking.date < now.date():
+        return redirect('/my-trips/')
+
+    if booking.date == now.date() and booking.time <= now.time():
+        return redirect('/my-trips/')
+
+    if request.method == 'POST':
+        booking.status = 'Cancelled'
+        booking.save()
+
+    return redirect('/my-trips/')
+
+@login_required
+def completeTrip(request, id):
+    if request.user.role != 'Driver':
+        return HttpResponseForbidden('Access denied')
+
+    booking = Booking.objects.get(id=id)
+
+    if booking.driver.user != request.user:
+        return HttpResponseForbidden('Access denied')
+
+    if not booking.driver.is_approved:
+        return HttpResponseForbidden('Access denied')
+
+    if booking.status != 'Confirmed':
+        return redirect('/my-trips/')
+
+    now = timezone.localtime()
+
+    if booking.date > now.date():
+        return redirect('/my-trips/')
+
+    if booking.date == now.date() and booking.time > now.time():
+        return redirect('/my-trips/')
+
+    if request.method == 'POST':
+        booking.status = 'Completed'
+        booking.save()
+
+    return redirect('/my-trips/')
