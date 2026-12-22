@@ -581,9 +581,6 @@ def rateDriver(request, id):
     if booking.status != 'Completed':
         return redirect('/my-trips/')
 
-    if booking.rating is not None:
-        return redirect('/my-trips/')
-
     if request.method == 'POST':
         form = RatingForm(request.POST, instance=booking)
 
@@ -599,3 +596,21 @@ def rateDriver(request, id):
         'booking': booking
     })
 
+@login_required
+def deleteRating(request, id):
+    if request.user.role != 'Customer':
+        return HttpResponseForbidden('Access denied')
+
+    booking = Booking.objects.get(id=id)
+
+    if booking.user != request.user:
+        return HttpResponseForbidden('Access denied')
+
+    if booking.status != 'Completed':
+        return redirect('/my-trips/')
+
+    if request.method == 'POST':
+        booking.rating = None
+        booking.save(update_fields=['rating'])
+
+    return redirect('/my-trips/')

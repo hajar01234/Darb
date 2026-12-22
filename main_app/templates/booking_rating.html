@@ -1,15 +1,22 @@
 {% extends 'base.html' %}
 
 {% block content %}
-
-<h1>Rate Your Driver</h1>
+{% if booking.rating %}
+    <h1>Edit Rating</h1>
+{% else %}
+    <h1>Rate Your Driver</h1>
+{% endif %}
 <p>Driver: {{ booking.driver.name }}</p>
 <p>Trip: {{ booking.pickup_location }} to {{ booking.destination }}</p>
 <p>How was your trip?</p>
 <form method="POST">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Submit Rating</button>
+    {% if booking.rating %}
+        <button type="submit">Update Rating</button>
+    {% else %}
+        <button type="submit">Submit Rating</button>
+    {% endif %}
 </form>
 
 {% endblock %}

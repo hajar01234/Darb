@@ -54,6 +54,13 @@
     {% if trip.status == 'Completed' %}
         {% if trip.rating %}
             <p>Rating: {{ trip.rating }} / 5</p>
+            <form action="/booking/rating/{{ trip.id }}/" method="GET">
+                <button type="submit">Edit Rating</button>
+            </form>
+            <form action="/booking/rating/delete/{{ trip.id }}/" method="POST">
+                {% csrf_token %}
+                <button type="submit">Delete Rating</button>
+            </form>
         {% else %}
             <form action="/booking/rating/{{ trip.id }}/" method="GET">
                 <button type="submit">Rate Driver</button>
@@ -64,9 +71,7 @@
     <hr>
 
 {% empty %}
-
     <p>No trip history.</p>
-
 {% endfor %}
 
 {% endblock %}
