@@ -24,4 +24,5 @@ urlpatterns = [
     path('booking/reject/<int:id>/', views.rejectBooking),
     path('booking/driver/cancel/<int:id>/', views.driverCancelBooking),
     path('booking/complete/<int:id>/', views.completeTrip),
+    path('booking/rating/<int:id>/', views.rateDriver),
 ]

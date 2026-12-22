@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 class CustomUser(AbstractUser):
     class Roles(models.TextChoices):
@@ -55,8 +56,7 @@ class Booking(models.Model):
         default=Status.PENDING
     )
 
-    rating = models.IntegerField(null=True, blank=True)
-    review = models.TextField(blank=True)
+    rating = models.IntegerField(null=True, validators=[MinValueValidator(1),MaxValueValidator(5)])
 
     def __str__(self):
         return f'{self.pickup_location} to {self.destination}'

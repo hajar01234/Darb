@@ -1,11 +1,12 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from .forms import SignUpForm, DriverForm, AvailabilityForm, CustomerForm, BookingForm
+from .forms import SignUpForm, DriverForm, AvailabilityForm, CustomerForm, BookingForm, RatingForm
 from django.shortcuts import redirect, render
 from django.http import HttpResponseForbidden
 from .models import Driver,Booking
 import math
 from django.utils import timezone
+from django.db.models import Avg
 
 
 def home(request):
@@ -123,6 +124,10 @@ def driverProfile(request):
         return redirect('/driver/dashboard/')
 
     driver = Driver.objects.get(user=request.user)
+    ratings = Booking.objects.filter( driver=driver, status='Completed', rating__isnull=False)
+
+    average_rating = ratings.aggregate(Avg('rating'))['rating__avg']
+    rating_count = ratings.count()  
     if request.method == 'POST':
                 form = AvailabilityForm(request.POST, instance=driver)
     
@@ -133,16 +138,17 @@ def driverProfile(request):
     else:
         form = AvailabilityForm(instance=driver)
 
-    return render(request, 'driver_profile.html', { 'driver': driver, 'form': form})
+    return render(request, 'driver_profile.html', { 'driver': driver, 'form': form, 'average_rating':average_rating, 'rating_count':rating_count })
 
 
 @login_required
 def customerDashboard(request):
     if request.user.role == 'Customer':
-        drivers = Driver.objects.filter(
-            is_approved=True,
-            availability=True
-        )
+        drivers = Driver.objects.filter( is_approved=True, availability=True )
+        for driver in drivers:
+            ratings = Booking.objects.filter( driver=driver, status='Completed', rating__isnull=False )
+            driver.average_rating = ratings.aggregate(Avg('rating'))['rating__avg']
+            driver.rating_count = ratings.count()
 
         return render(request, 'customer_dashboard.html', {'drivers': drivers })
 
@@ -561,3 +567,35 @@ def completeTrip(request, id):
         booking.save()
 
     return redirect('/my-trips/')
+
+@login_required
+def rateDriver(request, id):
+    if request.user.role != 'Customer':
+        return HttpResponseForbidden('Access denied')
+
+    booking = Booking.objects.get(id=id)
+
+    if booking.user != request.user:
+        return HttpResponseForbidden('Access denied')
+
+    if booking.status != 'Completed':
+        return redirect('/my-trips/')
+
+    if booking.rating is not None:
+        return redirect('/my-trips/')
+
+    if request.method == 'POST':
+        form = RatingForm(request.POST, instance=booking)
+
+        if form.is_valid():
+            form.save()
+            return redirect('/my-trips/')
+
+    else:
+        form = RatingForm(instance=booking)
+
+    return render(request, 'booking_rating.html', {
+        'form': form,
+        'booking': booking
+    })
+
