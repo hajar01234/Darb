@@ -30,6 +30,7 @@ def signup(request):
 
 @login_required
 def driverDashboard(request):
+    expireBookings()
     if request.user.role == 'Driver':
         if not Driver.objects.filter(user=request.user).exists():
             return redirect('/driver/registration/')
@@ -297,6 +298,7 @@ def createBooking(request, id):
 
 @login_required
 def myTrips(request):
+    expireBookings()
     if request.user.role == 'Customer':
 
         upcoming_trips = Booking.objects.filter(
@@ -306,7 +308,7 @@ def myTrips(request):
 
         trip_history = Booking.objects.filter(
             user=request.user,
-            status__in=['Completed', 'Cancelled']
+            status__in=['Completed', 'Cancelled', 'Expired']
         )
 
         now = timezone.localtime()
@@ -355,6 +357,8 @@ def myTrips(request):
 def updateBooking(request, id):
     if request.user.role != 'Customer':
         return HttpResponseForbidden('Access denied')
+
+    expireBookings()
 
     booking = Booking.objects.get(id=id)
 
@@ -426,6 +430,8 @@ def cancelBooking(request, id):
     if request.user.role != 'Customer':
         return HttpResponseForbidden('Access denied')
 
+    expireBookings()
+
     booking = Booking.objects.get(id=id)
 
     if booking.user != request.user:
@@ -452,6 +458,8 @@ def cancelBooking(request, id):
 def acceptBooking(request, id):
     if request.user.role != 'Driver':
         return HttpResponseForbidden('Access denied')
+
+    expireBookings()
 
     booking = Booking.objects.get(id=id)
 
@@ -482,6 +490,8 @@ def acceptBooking(request, id):
 def rejectBooking(request, id):
     if request.user.role != 'Driver':
         return HttpResponseForbidden('Access denied')
+
+    expireBookings()
 
     booking = Booking.objects.get(id=id)
 
@@ -614,3 +624,18 @@ def deleteRating(request, id):
         booking.save(update_fields=['rating'])
 
     return redirect('/my-trips/')
+
+
+def expireBookings():
+    now = timezone.localtime()
+
+    bookings = Booking.objects.filter(status='Pending')
+
+    for booking in bookings:
+        if booking.date < now.date():
+            booking.status = 'Expired'
+            booking.save(update_fields=['status'])
+
+        elif booking.date == now.date() and booking.time <= now.time():
+            booking.status = 'Expired'
+            booking.save(update_fields=['status'])

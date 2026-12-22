@@ -48,7 +48,8 @@ class Booking(models.Model):
         PENDING = "Pending", "Pending"
         CONFIRMED = "Confirmed", "Confirmed"
         COMPLETED = "Completed", "Completed"
-        CANCELLED = "Cancelled", "Cancelled"
+        CANCELLED = "Cancelled", "Cancelled",
+        EXPIRED = "Expired", "Expired"
 
     status = models.CharField(
         max_length=20,
