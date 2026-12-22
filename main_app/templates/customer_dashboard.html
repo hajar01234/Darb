@@ -9,6 +9,11 @@
     <p>Car Model: {{ driver.car_model }}</p>
     <p>Car Number: {{ driver.car_number }}</p>
     <p>Working Hours: {{ driver.available_from }} - {{ driver.available_to }} </p>
+    {% if driver.rating_count %}
+        <p>⭐ {{ driver.average_rating|floatformat:1 }}/5 ({{ driver.rating_count }})</p>
+    {% else %}
+        <p>No ratings yet</p>
+    {% endif %} 
     <form action="/booking/create/{{ driver.id }}/" method="GET">
         <button type="submit">Book Now</button>
     </form>

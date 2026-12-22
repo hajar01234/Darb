@@ -51,6 +51,14 @@
     <p>Price: {{ trip.price }} BHD</p>
     <p>Status: {{ trip.status }}</p>
 
+    {% if trip.status == 'Completed' %}
+        {% if trip.rating %}
+            <p>Customer Rating: {{ trip.rating }} / 5</p>
+        {% else %}
+            <p>Not rated yet</p>
+        {% endif %}
+    {% endif %}
+
     <hr>
 
 {% empty %}

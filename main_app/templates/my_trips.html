@@ -51,6 +51,16 @@
     <p>Price: {{ trip.price }} BHD</p>
     <p>Status: {{ trip.status }}</p>
 
+    {% if trip.status == 'Completed' %}
+        {% if trip.rating %}
+            <p>Rating: {{ trip.rating }} / 5</p>
+        {% else %}
+            <form action="/booking/rating/{{ trip.id }}/" method="GET">
+                <button type="submit">Rate Driver</button>
+            </form>
+        {% endif %}
+    {% endif %}
+
     <hr>
 
 {% empty %}

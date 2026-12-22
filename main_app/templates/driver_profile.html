@@ -18,4 +18,13 @@
     <button type="submit">Save Availability</button>
 </form>
 
+<h2>My Rating</h2>
+
+{% if rating_count %}
+    <p>Average Rating: {{ average_rating|floatformat:1 }} / 5</p>
+    <p>Total Ratings: {{ rating_count }}</p>
+{% else %}
+    <p>No ratings yet</p>
+{% endif %}
+
 {% endblock %}
