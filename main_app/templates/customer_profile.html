@@ -7,6 +7,8 @@
 <p>Last Name: {{ user.last_name }}</p>
 <p>Email: {{ user.email }}</p>
 
-<a href="/customer/profile/edit/">Edit Profile</a>
+<form action="/customer/profile/edit/" method="GET">
+    <button type="submit">Edit Profile</button>
+</form>
 
 {% endblock %}
