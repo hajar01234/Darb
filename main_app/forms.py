@@ -106,3 +106,11 @@ class BookingForm(forms.ModelForm):
             raise forms.ValidationError(str(err))
 
         return data
+
+
+class RatingForm(forms.ModelForm):
+    rating = forms.IntegerField(min_value=1, max_value=5)
+
+    class Meta:
+        model = Booking
+        fields = ['rating']    
