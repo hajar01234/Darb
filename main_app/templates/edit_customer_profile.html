@@ -2,12 +2,31 @@
 
 {% block content %}
 
-<h1>Edit Profile</h1>
-<form method="POST">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save Changes</button>
-</form>
+<div class="customer-profile-page">
 
-<button type="button" onclick="window.location.href='/customer/profile/'"> Cancel </button>
+    <div class="profile-header">
+        <h1>Edit Profile</h1>
+        <p>Update your personal information.</p>
+    </div>
+
+    <div class="profile-card">
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button type="submit" class="profile-btn">
+                Save Changes
+            </button>
+        </form>
+
+        <button type="button" class="profile-cancel-btn"
+            onclick="window.location.href='/customer/profile/'">
+            Cancel
+        </button>
+
+    </div>
+
+</div>
+
 {% endblock %}

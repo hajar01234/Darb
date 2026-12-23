@@ -1,13 +1,15 @@
 {% extends 'base.html' %}
 
 {% block content %}
-
+<div class="trips-page">
+<div class="trips-header">
 <h1>My Trips</h1>
-
+<p>Manage your bookings and view your trip history.</p>
+</div>
 <h2>Upcoming Trips</h2>
-
+<div class="trips-grid">
 {% for trip in upcoming_trips %}
-
+<div class="trip-card">
     <h3>{{ trip.pickup_location }} to {{ trip.destination }}</h3>
 
     <p>Driver: {{ trip.driver.name }}</p>
@@ -15,51 +17,48 @@
     <p>Time: {{ trip.time }}</p>
     <p>Distance: {{ trip.distance }} km</p>
     <p>Price: {{ trip.price }} BHD</p>
-    <p>Status: {{ trip.status }}</p>
-    {% if trip.can_modify and trip.status == 'Pending' %}
+<p class="trip-status {{ trip.status|lower }}">{{ trip.status }}</p>    
+{% if trip.can_modify and trip.status == 'Pending' %}
         <form action="/booking/update/{{ trip.id }}/" method="GET">
-            <button type="submit">Edit Booking</button>
+            <button type="submit" class= "trip-btn">Edit Booking</button>
         </form>
     {% endif %}
 
     {% if trip.can_modify %}
         <form action="/booking/cancel/{{ trip.id }}/" method="POST">
             {% csrf_token %}
-            <button type="submit" onclick="return confirm('Are you sure you want to cancel this booking?')">
-                Cancel Booking
-            </button>
+            <button type="submit" onclick="return confirm('Are you sure you want to cancel this booking?')" class="trip-cancel-btn"> Cancel Booking  </button>
         </form>
     {% endif %}
 
-    <hr>
-
+    </div>
 {% empty %}
 
     <p>No upcoming trips.</p>
 
 {% endfor %}
-
+</div> 
 
 <h2>Trip History</h2>
-
+<div class="trips-grid">
 {% for trip in trip_history %}
+<div class="trip-card">    
     <h3>{{ trip.pickup_location }} to {{ trip.destination }}</h3>
     <p>Driver: {{ trip.driver.name }}</p>
     <p>Date: {{ trip.date }}</p>
     <p>Time: {{ trip.time }}</p>
     <p>Distance: {{ trip.distance }} km</p>
     <p>Price: {{ trip.price }} BHD</p>
-    <p>Status: {{ trip.status }}</p>
-
+<p class="trip-status {{ trip.status|lower }}">{{ trip.status }}</p>
     {% if trip.status == 'Completed' %}
         {% if trip.rating %}
             <p>Rating: {{ trip.rating }} / 5</p>
             <form action="/booking/rating/{{ trip.id }}/" method="GET">
-                <button type="submit">Edit Rating</button>
+                <button type="submit" class="trip-btn">Edit Rating</button>
             </form>
             <form action="/booking/rating/delete/{{ trip.id }}/" method="POST">
                 {% csrf_token %}
-                <button type="submit">Delete Rating</button>
+                <button type="submit" class="trip-cancel-btn">Delete Rating</button>
             </form>
         {% else %}
             <form action="/booking/rating/{{ trip.id }}/" method="GET">
@@ -68,10 +67,12 @@
         {% endif %}
     {% endif %}
 
-    <hr>
+        </div>
 
 {% empty %}
     <p>No trip history.</p>
 {% endfor %}
+    </div>
+</div>
 
 {% endblock %}

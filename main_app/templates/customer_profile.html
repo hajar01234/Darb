@@ -1,14 +1,31 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h1>My Profile</h1>
-<p>Username: {{ user.username }}</p>
-<p>First Name: {{ user.first_name }}</p>
-<p>Last Name: {{ user.last_name }}</p>
-<p>Email: {{ user.email }}</p>
 
-<form action="/customer/profile/edit/" method="GET">
-    <button type="submit">Edit Profile</button>
-</form>
+<div class="customer-profile-page">
+
+    <div class="profile-header">
+        <h1>My Profile</h1>
+        <p>View and manage your personal information.</p>
+    </div>
+
+    <div class="profile-card">
+        <h2>{{ user.first_name }} {{ user.last_name }}</h2>
+        <p class="profile-role">Customer</p>
+
+        <hr>
+
+        <p>Username: {{ user.username }}</p>
+        <p>First Name: {{ user.first_name }}</p>
+        <p>Last Name: {{ user.last_name }}</p>
+        <p>Email: {{ user.email }}</p>
+
+        <form action="/customer/profile/edit/" method="GET">
+            <button type="submit" class="profile-btn">Edit Profile</button>
+        </form>
+
+    </div>
+
+</div>
 
 {% endblock %}

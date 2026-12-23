@@ -1,23 +1,35 @@
 {% extends 'base.html' %}
 
 {% block content %}
-{% if booking.rating %}
-    <h1>Edit Rating</h1>
-{% else %}
-    <h1>Rate Your Driver</h1>
-{% endif %}
-<p>Driver: {{ booking.driver.name }}</p>
-<p>Trip: {{ booking.pickup_location }} to {{ booking.destination }}</p>
-<p>How was your trip?</p>
-<form method="POST">
-    {% csrf_token %}
-    {{ form.as_p }}
-    {% if booking.rating %}
-        <button type="submit">Update Rating</button>
-    {% else %}
-        <button type="submit">Submit Rating</button>
-    {% endif %}
-</form>
+
+<div class="rating-page">
+    <div class="rating-card">
+
+        {% if booking.rating %}
+            <h1>Edit Rating</h1>
+        {% else %}
+            <h1>Rate Your Driver</h1>
+        {% endif %}
+
+        <p>Driver: {{ booking.driver.name }}</p>
+        <p>Trip: {{ booking.pickup_location }} to {{ booking.destination }}</p>
+        <p>How was your trip?</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            {% if booking.rating %}
+                <button type="submit" class="rating-btn">Update Rating</button>
+            {% else %}
+                <button type="submit" class="rating-btn">Submit Rating</button>
+            {% endif %}
+
+        </form>
+
+        <a href="/my-trips/" class="rating-cancel">Cancel</a>
+
+    </div>
+</div>
 
 {% endblock %}
-

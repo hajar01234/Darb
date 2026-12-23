@@ -2,12 +2,28 @@
 
 {% block content %}
 
-<h1>Edit Profile</h1>
+<div class="edit-driver-page">
 
-<form method="POST">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save Changes</button>
-</form>
-<button type="button" onclick="window.location.href='/driver/profile/'"> Cancel </button>
+    <div class="edit-driver-card">
+
+        <h1>Edit Profile</h1>
+        <p>Update your personal and vehicle information.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button type="submit" class="trip-btn">
+                Save Changes
+            </button>
+        </form>
+
+        <button type="button" class="edit-driver-cancel" onclick="window.location.href='/driver/profile/'">
+            Cancel
+        </button>
+
+    </div>
+
+</div>
+
 {% endblock %}

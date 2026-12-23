@@ -2,69 +2,96 @@
 
 {% block content %}
 
-<h1>My Trips</h1>
+<div class="trips-page">
 
-<h2>Upcoming Trips</h2>
+    <div class="trips-header">
+        <h1>My Trips</h1>
+        <p>Manage your upcoming trips and view your trip history.</p>
+    </div>
 
-{% for trip in upcoming_trips %}
+    <h2>Upcoming Trips</h2>
 
-    <h3>{{ trip.pickup_location }} to {{ trip.destination }}</h3>
+    <div class="trips-grid">
 
-    <p>Customer: {{ trip.user.username }}</p>
-    <p>Date: {{ trip.date }}</p>
-    <p>Time: {{ trip.time }}</p>
-    <p>Distance: {{ trip.distance }} km</p>
-    <p>Price: {{ trip.price }} BHD</p>
-    <p>Status: {{ trip.status }}</p>
+        {% for trip in upcoming_trips %}
 
-    <form action="/booking/driver/cancel/{{ trip.id }}/" method="POST">
-        {% csrf_token %}
-        <button type="submit" onclick="return confirm('Are you sure you want to cancel this booking?')"> Cancel Booking </button>
-    </form>
+        <div class="trip-card">
 
-    <form action="/booking/complete/{{ trip.id }}/" method="POST">
-        {% csrf_token %}
-        <button type="submit" onclick="return confirm('Are you sure you want to complete this trip?')">
-            Complete Trip
-        </button>
-    </form>
+            <h3>{{ trip.pickup_location }} to {{ trip.destination }}</h3>
 
-    <hr>
+            <p>Customer: {{ trip.user.username }}</p>
+            <p>Date: {{ trip.date }}</p>
+            <p>Time: {{ trip.time }}</p>
+            <p>Distance: {{ trip.distance }} km</p>
+            <p>Price: {{ trip.price }} BHD</p>
 
-{% empty %}
+            <p class="trip-status {{ trip.status|lower }}">
+                {{ trip.status }}
+            </p>
 
-    <p>No upcoming trips.</p>
+            <form action="/booking/complete/{{ trip.id }}/" method="POST">
+                {% csrf_token %}
+                <button type="submit" class="trip-btn" onclick="return confirm('Are you sure you want to complete this trip?')">
+                    Complete Trip
+                </button>
+            </form>
 
-{% endfor %}
+            <form action="/booking/driver/cancel/{{ trip.id }}/" method="POST">
+                {% csrf_token %}
+                <button type="submit" class="trip-cancel-btn" onclick="return confirm('Are you sure you want to cancel this booking?')">
+                    Cancel Booking
+                </button>
+            </form>
+
+        </div>
+
+        {% empty %}
+
+            <p>No upcoming trips.</p>
+
+        {% endfor %}
+
+    </div>
 
 
-<h2>Trip History</h2>
+    <h2>Trip History</h2>
 
-{% for trip in trip_history %}
+    <div class="trips-grid">
 
-    <h3>{{ trip.pickup_location }} to {{ trip.destination }}</h3>
+        {% for trip in trip_history %}
 
-    <p>Customer: {{ trip.user.username }}</p>
-    <p>Date: {{ trip.date }}</p>
-    <p>Time: {{ trip.time }}</p>
-    <p>Distance: {{ trip.distance }} km</p>
-    <p>Price: {{ trip.price }} BHD</p>
-    <p>Status: {{ trip.status }}</p>
+        <div class="trip-card">
 
-    {% if trip.status == 'Completed' %}
-        {% if trip.rating %}
-            <p>Customer Rating: {{ trip.rating }} / 5</p>
-        {% else %}
-            <p>Not rated yet</p>
-        {% endif %}
-    {% endif %}
+            <h3>{{ trip.pickup_location }} to {{ trip.destination }}</h3>
 
-    <hr>
+            <p>Customer: {{ trip.user.username }}</p>
+            <p>Date: {{ trip.date }}</p>
+            <p>Time: {{ trip.time }}</p>
+            <p>Distance: {{ trip.distance }} km</p>
+            <p>Price: {{ trip.price }} BHD</p>
 
-{% empty %}
+            <p class="trip-status {{ trip.status|lower }}">
+                {{ trip.status }}
+            </p>
 
-    <p>No trip history.</p>
+            {% if trip.status == 'Completed' %}
+                {% if trip.rating %}
+                    <p>Customer Rating: ⭐ {{ trip.rating }} / 5</p>
+                {% else %}
+                    <p>Not rated yet</p>
+                {% endif %}
+            {% endif %}
 
-{% endfor %}
+        </div>
+
+        {% empty %}
+
+            <p>No trip history.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
 
 {% endblock %}

@@ -104,19 +104,34 @@
 });
 
 </script>
-
+<div class="booking-page">
+<div class="booking-details">
 <h1>Edit Booking </h1>
 <h3>Driver: {{ driver.name }}</h3>
 <p>Car Model: {{ driver.car_model }}</p>
 <p>Car Number: {{ driver.car_number }}</p>
-<div id="map" style="height: 400px"></div>
+</div>
+
+<div class="booking-layout">
+<div class="booking-map">
+<h2>Select your locations</h2>
+<div id="map" ></div>
+<div class="booking-summary">
 <p>Distance: <span id="distance">0.00</span> km</p>
 <p>Estimated Price: <span id="price">0.000</span> BHD</p>
+</div>
+</div>
 
+<div class="booking-form">
+<h2>Trip Details</h2>
 <form method="POST">
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit">Save Changes</button>
+    <a href="/my-trips/" class="cancel-edit-btn">Cancel</a>
 </form>
+</div>
+</div>
+</div>
 
 {% endblock %}

@@ -2,31 +2,66 @@
 
 {% block content %}
 
-<h1>My Profile</h1>
-<p>Name: {{ driver.name }}</p>
-<p>Phone: {{ driver.phone }}</p>
-<p>Car Model: {{ driver.car_model }}</p>
-<p>Car Number: {{ driver.car_number }}</p>
-<form action="/driver/profile/edit/" method="GET">
-    <button type="submit">Edit Profile</button>
-</form>
+<div class="driver-profile-page">
 
-<hr>
+    <div class="driver-header">
+        <h1>My Profile</h1>
+        <p>Manage your personal information and availability.</p>
+    </div>
 
-<h2>Working Hours</h2>
-<form method="POST">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save Availability</button>
-</form>
+    <div class="driver-profile-card">
 
-<h2>My Rating</h2>
+        <h2>{{ driver.name }}</h2>
+        <p class="driver-role">Driver</p>
 
-{% if rating_count %}
-    <p>Average Rating: {{ average_rating|floatformat:1 }} / 5</p>
-    <p>Total Ratings: {{ rating_count }}</p>
-{% else %}
-    <p>No ratings yet</p>
-{% endif %}
+        <hr>
+
+        <p><strong>Phone:</strong> {{ driver.phone }}</p>
+        <p><strong>Car Model:</strong> {{ driver.car_model }}</p>
+        <p><strong>Car Number:</strong> {{ driver.car_number }}</p>
+
+        <form action="/driver/profile/edit/" method="GET">
+            <button type="submit" class="trip-btn">
+                Edit Profile
+            </button>
+        </form>
+
+    </div>
+
+    <div class="driver-profile-card">
+
+        <h2>Working Hours</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button type="submit" class="trip-btn">
+                Save Availability
+            </button>
+        </form>
+
+    </div>
+
+    <div class="driver-profile-card">
+
+        <h2>My Rating</h2>
+
+        {% if rating_count %}
+
+            <div class="driver-rating">
+                <h2>⭐ {{ average_rating|floatformat:1 }} / 5</h2>
+                <p>Total Ratings: {{ rating_count }}</p>
+            </div>
+
+        {% else %}
+
+            <p>No ratings yet</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
 
 {% endblock %}
