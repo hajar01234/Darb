@@ -10,14 +10,16 @@
 <div class="trips-grid">
 {% for trip in upcoming_trips %}
 <div class="trip-card">
+    <div class="trip-card-header">
     <h3>{{ trip.pickup_location }} to {{ trip.destination }}</h3>
+    <p class="trip-status {{ trip.status|lower }}">{{ trip.status }}</p>    
+    </div>
 
     <p>Driver: {{ trip.driver.name }}</p>
     <p>Date: {{ trip.date }}</p>
     <p>Time: {{ trip.time }}</p>
     <p>Distance: {{ trip.distance }} km</p>
     <p>Price: {{ trip.price }} BHD</p>
-<p class="trip-status {{ trip.status|lower }}">{{ trip.status }}</p>    
 {% if trip.can_modify and trip.status == 'Pending' %}
         <form action="/booking/update/{{ trip.id }}/" method="GET">
             <button type="submit" class= "trip-btn">Edit Booking</button>
@@ -43,13 +45,15 @@
 <div class="trips-grid">
 {% for trip in trip_history %}
 <div class="trip-card">    
+<div class="trip-card-header">
     <h3>{{ trip.pickup_location }} to {{ trip.destination }}</h3>
+    <p class="trip-status {{ trip.status|lower }}">{{ trip.status }}</p>
+</div>
     <p>Driver: {{ trip.driver.name }}</p>
     <p>Date: {{ trip.date }}</p>
     <p>Time: {{ trip.time }}</p>
     <p>Distance: {{ trip.distance }} km</p>
     <p>Price: {{ trip.price }} BHD</p>
-<p class="trip-status {{ trip.status|lower }}">{{ trip.status }}</p>
     {% if trip.status == 'Completed' %}
         {% if trip.rating %}
             <p>Rating: {{ trip.rating }} / 5</p>
