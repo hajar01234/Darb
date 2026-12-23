@@ -27,7 +27,7 @@
     {% if trip.can_modify %}
         <form action="/booking/cancel/{{ trip.id }}/" method="POST">
             {% csrf_token %}
-            <button type="submit" onclick="return confirm('Are you sure you want to cancel this booking?')" class="trip-cancel-btn"> Cancel Booking  </button>
+            <button type="submit" class="trip-cancel-btn"> Cancel Booking  </button>
         </form>
     {% endif %}
 

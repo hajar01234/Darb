@@ -31,14 +31,12 @@
 
             <form action="/booking/complete/{{ trip.id }}/" method="POST">
                 {% csrf_token %}
-                <button type="submit" class="trip-btn" onclick="return confirm('Are you sure you want to complete this trip?')">
-                    Complete Trip
-                </button>
+                <button type="submit" class="trip-btn" > Complete Trip</button>
             </form>
 
             <form action="/booking/driver/cancel/{{ trip.id }}/" method="POST">
                 {% csrf_token %}
-                <button type="submit" class="trip-cancel-btn" onclick="return confirm('Are you sure you want to cancel this booking?')">
+                <button type="submit" class="trip-cancel-btn" >
                     Cancel Booking
                 </button>
             </form>

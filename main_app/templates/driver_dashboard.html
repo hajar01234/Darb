@@ -51,9 +51,7 @@
 
             <form action="/booking/reject/{{ trip.id }}/" method="POST">
                 {% csrf_token %}
-                <button type="submit" class="trip-cancel-btn" onclick="return confirm('Are you sure you want to reject this booking?')">
-                    Reject Booking
-                </button>
+                <button type="submit" class="trip-cancel-btn" >Reject Booking</button>
             </form>
 
             {% endif %}
