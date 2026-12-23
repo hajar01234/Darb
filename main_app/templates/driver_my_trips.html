@@ -14,20 +14,19 @@
     <div class="trips-grid">
 
         {% for trip in upcoming_trips %}
-
         <div class="trip-card">
-
+        <div class="trip-card-header">
             <h3>{{ trip.pickup_location }} to {{ trip.destination }}</h3>
+            <p class="trip-status {{ trip.status|lower }}">
+                {{ trip.status }}
+            </p>
+        </div>  
 
             <p>Customer: {{ trip.user.username }}</p>
             <p>Date: {{ trip.date }}</p>
             <p>Time: {{ trip.time }}</p>
             <p>Distance: {{ trip.distance }} km</p>
             <p>Price: {{ trip.price }} BHD</p>
-
-            <p class="trip-status {{ trip.status|lower }}">
-                {{ trip.status }}
-            </p>
 
             <form action="/booking/complete/{{ trip.id }}/" method="POST">
                 {% csrf_token %}
@@ -59,18 +58,18 @@
         {% for trip in trip_history %}
 
         <div class="trip-card">
-
+        <div class="trip-card-header">
             <h3>{{ trip.pickup_location }} to {{ trip.destination }}</h3>
+            <p class="trip-status {{ trip.status|lower }}">
+                {{ trip.status }}
+            </p>
+        </div>
 
             <p>Customer: {{ trip.user.username }}</p>
             <p>Date: {{ trip.date }}</p>
             <p>Time: {{ trip.time }}</p>
             <p>Distance: {{ trip.distance }} km</p>
             <p>Price: {{ trip.price }} BHD</p>
-
-            <p class="trip-status {{ trip.status|lower }}">
-                {{ trip.status }}
-            </p>
 
             {% if trip.status == 'Completed' %}
                 {% if trip.rating %}

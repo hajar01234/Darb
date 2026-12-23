@@ -1038,3 +1038,15 @@ body:has(.waiting-page) nav {
 .edit-driver-cancel:hover {
     background-color: #f5f3ee;
 }
+
+.trip-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.trip-card-header .trip-status {
+    margin: 0;
+    white-space: nowrap;
+}
