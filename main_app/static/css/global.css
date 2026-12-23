@@ -624,7 +624,7 @@ body:has(.waiting-page) nav {
 
 .trips-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fill, 350px);
     gap: 20px;
 }
 
@@ -633,6 +633,8 @@ body:has(.waiting-page) nav {
     padding: 25px;
     border-radius: 15px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .trip-card h3 {
