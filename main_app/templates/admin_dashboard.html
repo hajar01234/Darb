@@ -2,24 +2,42 @@
 
 {% block content %}
 
-<h1>Welcome {{ user.username }}!</h1>
-<h2>Driver Requests</h2>
+<div class="admin-page">
 
-{% for driver in drivers %}
-    <p>Name: {{ driver.name }}</p>
-    <p>Phone: {{ driver.phone }}</p>
-    <p>Car Model: {{ driver.car_model }}</p>
-    <p>Car Number: {{ driver.car_number }}</p>
-    <p>Status: Pending</p>
-    <form action="/driver/{{ driver.id }}/approve/" method="POST">
-        {% csrf_token %}
-        <button type="submit">Approve</button>
-    </form>
-    <hr>
+    <h1>Welcome {{ user.username }}!</h1>
+    <h2>Driver Requests</h2>
 
-{% empty %}
-    <p>No pending driver requests.</p>
+    <div class="driver-grid">
 
-{% endfor %}
+        {% for driver in drivers %}
+
+        <div class="driver-card">
+
+            <h3>{{ driver.name }}</h3>
+
+            <p class="pending-status">Pending</p>
+
+            <hr>
+
+            <p>Phone: {{ driver.phone }}</p>
+            <p>Car Model: {{ driver.car_model }}</p>
+            <p>Car Number: {{ driver.car_number }}</p>
+
+            <form action="/driver/{{ driver.id }}/approve/" method="POST">
+                {% csrf_token %}
+                <button type="submit">Approve Driver</button>
+            </form>
+
+        </div>
+
+        {% empty %}
+
+        <p>No pending driver requests.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
 
 {% endblock %}

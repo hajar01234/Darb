@@ -1,27 +1,53 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h1>Welcome {{ user.username }}!</h1>
 
-<h2>Available Drivers</h2>
-{% for driver in drivers %}
-    <p>Name: {{ driver.name }}</p>
-    <p>Car Model: {{ driver.car_model }}</p>
-    <p>Car Number: {{ driver.car_number }}</p>
-    <p>Working Hours: {{ driver.available_from }} - {{ driver.available_to }} </p>
-    {% if driver.rating_count %}
-        <p>⭐ {{ driver.average_rating|floatformat:1 }}/5 ({{ driver.rating_count }})</p>
-    {% else %}
-        <p>No ratings yet</p>
-    {% endif %} 
-    <form action="/booking/create/{{ driver.id }}/" method="GET">
-        <button type="submit">Book Now</button>
-    </form>
-    <hr>
+<div class="customer-dashboard">
 
-{% empty %}
-    <p>No available drivers.</p>
+    <div class="customer-welcome">
+        <h1>Welcome {{ user.username }}!</h1>
+        <p>Your next journey starts here</p>
+        <p>Choose your driver and book your ride</p>
+    </div>
 
-{% endfor %}
+    <h2>Available Drivers</h2>
+
+    <div class="customer-drivers">
+
+        {% for driver in drivers %}
+
+        <div class="customer-driver-card">
+
+            <h3>{{ driver.name }}</h3>
+
+            <span class="driver-available">Available</span>
+
+            <hr>
+
+            <p>Car Model: {{ driver.car_model }}</p>
+
+            <p>Car Number: {{ driver.car_number }}</p>
+
+            <p>Working Hours: {{ driver.available_from }} - {{ driver.available_to }}</p>
+
+            {% if driver.rating_count %}
+                <p>⭐ {{ driver.average_rating|floatformat:1 }}/5 ({{ driver.rating_count }})</p>
+            {% else %}
+                <p>No ratings yet.</p>
+            {% endif %}
+
+            <form action="/booking/create/{{ driver.id }}/" method="GET">
+                <button type="submit">Book Now</button>
+            </form>
+
+        </div>
+
+        {% empty %}
+            <p>No available drivers.</p>
+        {% endfor %}
+
+    </div>
+
+</div>
 
 {% endblock %}
